@@ -40,14 +40,9 @@ export default function Dashboard({ isDark, onLogout }) {
   }
 
   const calculateTopReferrers = (regs) => {
-    const referrerMap = {}
-    regs.forEach(reg => {
-      if (reg.fullName) {
-        referrerMap[reg.fullName] = (referrerMap[reg.fullName] || 0) + 1
-      }
-    })
-    const sorted = Object.entries(referrerMap)
-      .map(([name, count]) => ({ name, count }))
+    const sorted = regs
+      .map(reg => ({ name: reg.fullName, count: reg.referralCount ?? 0 }))
+      .filter(r => r.name && r.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
     setTopReferrers(sorted)
@@ -86,11 +81,13 @@ export default function Dashboard({ isDark, onLogout }) {
     XLSX.writeFile(wb, `registrados_casanare_${today}.xlsx`)
   }
 
-  const filteredRegistrations = registrations.filter(reg =>
-    reg.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    reg.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    reg.identificationNumber?.includes(searchTerm)
-  )
+  const filteredRegistrations = registrations
+    .filter(reg =>
+      reg.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      reg.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      reg.identificationNumber?.includes(searchTerm)
+    )
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
 
   const colCount = isMobile ? 3 : 8
   // Keys already shown in the main row — the expand only reveals the rest
